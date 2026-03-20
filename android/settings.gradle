@@ -1,0 +1,10 @@
+pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
+plugins {
+    id("com.facebook.react.settings")
+    // Fix Gradle 9 toolchain resolution crash related to IBM_SEMERU removal.
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+rootProject.name = 'rnapp'
+include ':app'
+includeBuild('../node_modules/@react-native/gradle-plugin')
