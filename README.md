@@ -82,6 +82,45 @@ You've successfully run and modified your React Native App. :partying_face:
 - If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
 - If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
 
+# Push Notifications Testing (FCM + Cloud Functions)
+
+This app listens for FCM notifications and opens the `Deliveries` screen when you tap a notification.
+The push is sent by a Cloud Function when a new Firestore document is created in `deliveries/{deliveryId}`.
+
+## Step-by-step (easy)
+1. Start the app.
+2. Login as the driver.
+3. When the app asks for notification permission, tap **Allow**.
+4. Wait for ~20-30 seconds so the app can register the FCM token.
+5. Check Firestore token registration:
+   - Open Firebase Console -> **Firestore Database**.
+   - Open the `users` collection and find your driver document (doc id = your email in lower-case).
+   - Confirm `fcmTokens` has at least 1 token.
+6. Deploy (or make sure) the Cloud Function is available:
+```sh
+firebase deploy --only functions:sendDeliveryNotification
+```
+7. Trigger a test push by creating a new document in `deliveries`:
+   - Create the document with these fields (example values):
+```json
+{
+  "orderId": "TEST-101",
+  "assignedDriverId": "your_driver_email_lowercase",
+  "customerName": "Test User",
+  "addressText": "Test Address",
+  "status": "pending"
+}
+```
+   - Important: `assignedDriverId` must match the `users` document id (lower-case email).
+8. Foreground test (app open): create the test delivery again, expect an in-app alert. Tap **Open Deliveries**.
+9. Background test (app in background): create the test delivery again, expect a system notification. Tap it to open `Deliveries`.
+10. Killed test (app fully closed): force close the app, create the test delivery again, then tap the notification to open `Deliveries`.
+
+## If it doesn’t work
+1. Confirm `assignedDriverId` is correct (must match the `users/{docId}`).
+2. Confirm `users/{docId}` has `fcmTokens` (not empty).
+3. Open Firebase Console -> **Functions** -> **Logs** and check `sendDeliveryNotification` logs.
+
 # Troubleshooting
 
 If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
